@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https: http://localhost:8787; connect-src https: http://localhost:8787; base-uri 'none'">
+  <title>MogHub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="prelaunch">
+
+<header inert>
+  <div class="bar">
+    <button class="brand" data-go="home" aria-label="MogHub home"><span id="logo">MOG<b>HUB</b></span></button>
+    <nav>
+      <button data-go="home">Home</button>
+      <button data-go="board">Leaderboard</button>
+      <button data-go="vote">Vote</button>
+      <button data-go="shop">Shop</button>
+      <button data-go="account">Account</button>
+      <span id="ink"></span>
+    </nav>
+    <button class="chip" data-go="account" id="who">Log in</button>
+  </div>
+</header>
+
+<main inert>
+  <section class="view" id="home">
+    <div class="wrap">
+      <div class="banner" id="banner"></div>
+      <div class="sec"><h2>Top five</h2><button class="link" data-go="board">See full leaderboard &rarr;</button></div>
+      <div id="top5"></div>
+      <footer><span>&copy; <span id="year"></span> MogHub &middot; 18+ only</span><button class="link" id="rules">Privacy &amp; rules</button></footer>
+    </div>
+  </section>
+
+  <section class="view" id="board">
+    <div class="wrap">
+      <div class="head">
+        <h1>Leaderboard</h1>
+        <div class="tools">
+          <div class="seg" id="sort"><button data-s="votes" aria-pressed="true">All time</button><button data-s="week" aria-pressed="false">This week</button></div>
+          <input id="search" type="search" placeholder="Search a name" aria-label="Search the leaderboard">
+        </div>
+      </div>
+      <div class="podium stagger" id="podium"></div>
+      <div class="table stagger" id="table"></div>
+    </div>
+  </section>
+
+  <section class="view" id="vote">
+    <div class="wrap">
+      <div class="head"><h1>Vote</h1><div class="tools"><input id="vsearch" type="search" placeholder="Who are you voting for?" aria-label="Search who to vote for"></div></div>
+      <div class="panel status"><div><span>Your vote</span><b id="timer"></b></div><p class="muted" id="hint"></p></div>
+      <div class="grid stagger" id="cards"></div>
+    </div>
+  </section>
+
+  <section class="view" id="shop">
+    <!-- Closed for now: only empty shapes, so nothing is revealed -->
+    <div class="locked" inert aria-hidden="true">
+      <div class="wrap">
+        <div class="ghost-title"></div>
+        <div class="ghosts"><i></i><i class="hot"></i><i></i></div>
+        <div class="ghosts two"><i></i><i></i></div>
+        <div class="ghosts four"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="soon">
+      <h1>Under construction</h1>
+      <p>Something is coming to the shop. Check back soon.</p>
+      <button class="btn red" id="poll">Help decide what's next</button>
+    </div>
+  </section>
+
+  <section class="view" id="account">
+    <div class="wrap">
+      <div class="auth" id="auth">
+        <div>
+          <h1>Your account</h1>
+          <ul>
+            <li><b>You start as a spectator.</b> Nobody can see you or vote for you.</li>
+            <li><b>Want to compete?</b> Join the leaderboard yourself, whenever you like.</li>
+            <li><b>No email needed.</b> Just a username and a password.</li>
+          </ul>
+        </div>
+        <form class="panel" id="form" autocomplete="on">
+          <div class="seg wide" id="mode"><button type="button" data-m="register" aria-pressed="true">Create account</button><button type="button" data-m="login" aria-pressed="false">Log in</button></div>
+          <input id="user" name="username" placeholder="Username" aria-label="Username" required minlength="3" maxlength="18" pattern="[A-Za-z0-9_]+" title="Letters, numbers and _" autocomplete="username">
+          <div class="pass">
+            <input id="pass" name="password" type="password" placeholder="Password (8+ characters)" aria-label="Password" required minlength="8" maxlength="200" autocomplete="new-password">
+            <button type="button" class="link" id="show-pass" aria-controls="pass" aria-pressed="false">Show</button>
+          </div>
+          <p class="note" id="norecover">Remember your password well. There is no other way to log in or delete your account.</p>
+          <button class="btn red" id="submit">Create account</button>
+          <p class="error" id="form-error" role="alert"></p>
+        </form>
+      </div>
+      <div id="profile"></div>
+    </div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"><div class="modal" role="dialog" aria-modal="true"><button class="x" id="close" aria-label="Close">&times;</button><div id="modal"></div></div></div>
+<div class="nudge" id="nudge" hidden><span>Vote counted. Want your own profile?</span><button class="btn red" data-go="account">Create account</button><button class="link" id="nudge-close">No thanks</button></div>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Countdown screen, shown until the launch -->
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <img src="Logo-1.png" alt="MogHub">
+    <h1>Opening soon</h1>
+    <p class="when" id="when">Wednesday 16 December, 16:00 (GMT+2)</p>
+    <p class="note" id="local"></p>
+    <div class="count-down" role="timer">
+      <div><b id="cd-d">-</b><span>Days</span></div>
+      <div><b id="cd-h">-</b><span>Hours</span></div>
+      <div><b id="cd-m">-</b><span>Min</span></div>
+      <div><b id="cd-s">-</b><span>Sec</span></div>
+    </div>
+    <div class="hype">
+      <p class="hype-count"><b id="coming">-</b> <span id="coming-text">people will be there</span></p>
+      <div class="meter"><i id="meter"></i></div>
+      <p class="note" id="goal"></p>
+      <button class="btn red" id="im-in">I'll be there</button>
+      <p class="note">Just a headcount. You don't sign up for anything. We store a random id for your browser and, for a day, a scrambled IP address.</p>
+    </div>
+    <a class="btn" id="tiktok" target="_blank" rel="noopener noreferrer">Questions? DM us on TikTok</a>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
