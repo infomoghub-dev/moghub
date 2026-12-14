@@ -108,7 +108,7 @@ function renderHome(){
   $('top5').className = first ? `top5 stagger${rest.length ? '' : ' solo'}` : '';
   $('top5').innerHTML = !first ? emptyBoard() : `
     <button class="leader${champ(first)}" data-open="${esc(first.name)}" ${stag(0)}><span class="frame">${img(first)}</span>
-      <div class="over"><div class="big">#1 ${esc(first.name)}</div><div>${first.votes} ${unit(first.votes)}</div></div>
+      <div class="over"><div class="big">#1 ${esc(first.name)}</div><div class="count inline huge">${first.votes}<small>${unit(first.votes)}</small></div></div>
     </button>` + (rest.length ? `<div class="rows">${rest.map((p, i) => `
       <button class="panel row" data-open="${esc(p.name)}" ${stag(i + 1)}>
         <span class="rk">${p.rank}</span>${img(p)}<span class="nm">${esc(p.name)}</span><span class="count">${p.votes}<small>${unit(p.votes)}</small></span>
@@ -145,8 +145,8 @@ function renderVote(){
   $('cards').innerHTML = list.map((p, i) => `
     <article class="panel card${champ(p)}" ${stag(i)}>
       <button class="open" data-open="${esc(p.name)}" aria-label="View ${esc(p.name)}">${img(p)}</button>
-      <div class="body"><div class="nm">${esc(p.name)}</div>
-        <div class="foot"><span class="muted">#${p.rank} &middot; ${p.votes} ${unit(p.votes)}</span>${voteButton(p)}</div></div>
+      <div class="body"><div class="nm"><span class="muted">#${p.rank}</span> ${esc(p.name)}</div>
+        <div class="foot"><span class="count inline">${p.votes}<small>${unit(p.votes)}</small></span>${voteButton(p)}</div></div>
     </article>`).join('') || (people.length ? '<div class="empty">No one else by that name.</div>' : emptyBoard());
 }
 
@@ -328,7 +328,7 @@ function rulesSheet(){
   showModal(`<div class="pad">
     <h2>Privacy &amp; rules</h2>
     <p>You must be 18 or older to be on the leaderboard. Only upload photos of yourself. No nudity, hate or harassment. Profiles that break the rules are removed.</p>
-    <p class="muted">We store your username, a scrambled version of your password, your photo if you add one, votes, and your answer to polls (with a random id for your browser). To limit abuse we keep a scrambled version of your IP address for up to two days. Your browser keeps your login and vote timer. Delete your account any time on the Account page.</p>
+    <p class="muted">We store your username, a scrambled version of your password, your photo if you add one, votes, your answer to polls and the launch headcount (with a random id for your browser). To limit abuse we keep a scrambled version of your IP address for up to two days. Your browser keeps your login and vote timer. Delete your account any time on the Account page.</p>
     <p class="muted">Questions or removal requests: ${esc(CONFIG.contact)}</p>
   </div>`);
 }
@@ -463,6 +463,7 @@ function showPassword(show){
 
 const CLICKS = {
   'show-pass': () => showPassword($('pass').type === 'password'),
+  'im-in': () => imIn(),
   enlist: enlistSheet,
   delist: delistSheet,
   'delist-yes': () => run(async () => {
@@ -524,6 +525,72 @@ $('mode').onclick = e => {
   $('form-error').textContent = '';
 };
 
+/* ---------- Launch countdown ---------- */
+// The server decides when the site opens; this screen only shows it
+let launchAt = Date.parse(CONFIG.launchAt || '') || 0;
+let skew = 0;                // server clock minus this device's clock
+let coming = null, started = false, asked = 0;
+const GOALS = [50, 100, 250, 500, 1000, 2500, 5000, 10000];
+const timeLeft = () => launchAt - (Date.now() + skew);
+
+function syncGate(){
+  const left = timeLeft(), shut = left > 0;
+  document.body.classList.toggle('prelaunch', shut);
+  $('gate').hidden = !shut;
+  document.querySelectorAll('header, main').forEach(el => el.inert = shut);
+  if (!shut) {
+    if (!started) { started = true; go('home'); refresh(); }
+    return;
+  }
+  started = false;
+  $('cd-d').textContent = Math.floor(left / 864e5);
+  $('cd-h').textContent = pad(left % 864e5 / 36e5);
+  $('cd-m').textContent = pad(left % 36e5 / 6e4);
+  $('cd-s').textContent = pad(left % 6e4 / 1000);
+  if (Date.now() - asked > 30000) checkLaunch();
+}
+
+async function checkLaunch(){
+  asked = Date.now();
+  try {
+    const data = await api('/api/launch');
+    launchAt = data.launchAt;
+    skew = data.now - Date.now();
+    showComing(data.coming);
+    syncGate();
+  } catch {}
+}
+
+function showComing(n){
+  if (Number.isFinite(n)) coming = n;
+  const done = !!store.get('coming');
+  $('im-in').disabled = done;
+  $('im-in').textContent = done ? "You're counted in" : "I'll be there";
+  if (coming === null) return;
+  const goal = GOALS.find(g => g > coming) || (Math.floor(coming / 10000) + 1) * 10000;
+  $('coming').textContent = coming;
+  $('coming-text').textContent = coming === 1 ? 'person will be there' : 'people will be there';
+  $('meter').style.width = coming / goal * 100 + '%';
+  $('goal').textContent = `Next goal: ${goal}`;
+}
+
+const imIn = () => run(async () => {
+  const data = await api('/api/coming', {method: 'POST', body: {device: deviceId()}});
+  store.set('coming', true);
+  showComing(data.coming);
+});
+
+function setUpGate(){
+  $('tiktok').href = CONFIG.tiktok || 'https://www.tiktok.com/@royalmog6';
+  if (launchAt) {
+    const options = {weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'};
+    $('local').textContent = 'Your time: ' + new Date(launchAt).toLocaleString('en-GB', options);
+  }
+  showComing();
+  syncGate();
+  checkLaunch();
+}
+
 /* ---------- Champion sparkles ---------- */
 const PAD = 24;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -578,12 +645,13 @@ logo.src = 'Logo-1.png';
 $('year').textContent = new Date().getFullYear();
 let wasLocked = false;
 setInterval(() => {
+  if (!$('gate').hidden) syncGate();
   tick();
   if (wasLocked && canVote()) render();
   wasLocked = !canVote();
 }, 1000);
 addEventListener('resize', moveInk);
-addEventListener('focus', () => { if (!busy && view !== 'account' && !$('scrim').classList.contains('on')) refresh(); });
+addEventListener('focus', () => { if (started && !busy && view !== 'account' && !$('scrim').classList.contains('on')) refresh(); });
 document.fonts?.ready.then(moveInk);
 go('home');
-refresh();
+setUpGate();
