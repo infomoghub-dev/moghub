@@ -295,11 +295,40 @@ function deleteConfirm(){
   $('del-name').oninput = () => $('del-submit').disabled = $('del-name').value !== me.name;
 }
 
+// A random id for this browser, so it can answer the poll once
+function deviceId(){
+  let id = store.get('device');
+  if (!id) {
+    id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+    store.set('device', id);
+  }
+  return id;
+}
+
+const POLL = 'next-update-1';        // use a new name here and in the server to ask a new question
+const pollDone = () => store.get('poll') === POLL;
+
+function pollSheet(){
+  opened = null;
+  if (pollDone()) return showModal(`<div class="pad"><h2>Thanks for voting</h2>
+    <p class="muted">Your answer is in. It helps decide what comes in the next update.</p>
+    <div class="actions"><button class="btn" data-close>Close</button></div></div>`);
+  showModal(`<form class="pad" id="poll-form">
+    <h2>What should we add next?</h2>
+    <p class="muted">Pick one. Everyone can answer once. Nothing is for sale yet.</p>
+    <label class="poll-option"><b><input type="radio" name="choice" value="cosmetics" required>Exclusive tags and frames</b>
+      <span>Special badges next to your name and custom frames around your photo, so your profile stands out on the leaderboard. Looks only: they don't change votes or rank.</span></label>
+    <label class="poll-option"><b><input type="radio" name="choice" value="boosts">Buying votes and boosts</b>
+      <span>Buy extra votes to give whenever you like, or a boost that makes every vote for a profile count double for a while. These do change the ranking.</span></label>
+    <button class="btn red">Send my answer</button>
+  </form>`);
+}
+
 function rulesSheet(){
   showModal(`<div class="pad">
     <h2>Privacy &amp; rules</h2>
     <p>You must be 18 or older to be on the leaderboard. Only upload photos of yourself. No nudity, hate or harassment. Profiles that break the rules are removed.</p>
-    <p class="muted">We store your username, a scrambled version of your password, your photo if you add one, and votes. To limit abuse we keep a scrambled version of your IP address for up to two days. Your browser keeps your login and vote timer. Delete your account any time on the Account page.</p>
+    <p class="muted">We store your username, a scrambled version of your password, your photo if you add one, votes, and your answer to polls (with a random id for your browser). To limit abuse we keep a scrambled version of your IP address for up to two days. Your browser keeps your login and vote timer. Delete your account any time on the Account page.</p>
     <p class="muted">Questions or removal requests: ${esc(CONFIG.contact)}</p>
   </div>`);
 }
@@ -397,6 +426,15 @@ document.addEventListener('submit', e => {
     await account('/api/listing', {method: 'POST', body: {listed: true, adult: true}});
     toast('You are on the leaderboard');
   });
+  else if (form.id === 'poll-form') run(async () => {
+    try {
+      await api('/api/poll', {method: 'POST', body: {choice: new FormData(form).get('choice'), device: deviceId()}});
+    } catch (error) {
+      if (!error.data?.answered) throw error;
+    }
+    store.set('poll', POLL);
+    pollSheet();
+  });
   else if (form.id === 'report-form') run(async () => {
     await api('/api/report', {method: 'POST', body: {name: form.dataset.name, reason: $('reason').value}});
     closeModal();
@@ -444,6 +482,7 @@ const CLICKS = {
   'delete-next': deleteConfirm,
   retry: () => run(refresh),
   rules: rulesSheet,
+  poll: pollSheet,
   close: closeModal,
   'nudge-close': () => $('nudge').hidden = true
 };
@@ -495,12 +534,18 @@ function around(w, h, pos){
   if ((d -= h) < w) return [w - d, h];
   return [0, h - (d - w)];
 }
+let lastPaint = 0;
 function paint(ms){
+  requestAnimationFrame(paint);
+  if (ms - lastPaint < 32) return;
+  lastPaint = ms;
   const t = ms / 1000;
   document.querySelectorAll('.view.on .champ, .scrim.on .champ').forEach(el => {
+    const box = el.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > innerHeight) return;
     let c = el.querySelector(':scope > canvas.fx');
     if (!c) { c = document.createElement('canvas'); c.className = 'fx'; el.append(c); }
-    const w = el.offsetWidth, h = el.offsetHeight, d = Math.min(devicePixelRatio || 1, 2);
+    const w = el.offsetWidth, h = el.offsetHeight, d = Math.min(devicePixelRatio || 1, 1.5);
     const cw = w + PAD * 2, ch = h + PAD * 2;
     if (c.width !== Math.round(cw * d) || c.height !== Math.round(ch * d)) {
       c.width = Math.round(cw * d); c.height = Math.round(ch * d);
@@ -521,7 +566,6 @@ function paint(ms){
       g.fill();
     }
   });
-  requestAnimationFrame(paint);
 }
 if (!calm) requestAnimationFrame(paint);
 

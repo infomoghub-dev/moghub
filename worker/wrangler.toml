@@ -4,7 +4,7 @@ compatibility_date = "2025-09-01"
 
 [vars]
 # CHANGE THIS: the address(es) your website runs on, comma separated, no path and no trailing slash.
-ALLOWED_ORIGINS = "https://infomoghub-dev.github.io,http://localhost:8000"
+ALLOWED_ORIGINS = "https://moghub.eu,https://www.moghub.eu,https://infomoghub-dev.github.io,http://localhost:8000"
 # How many votes without an account one network (home, school, ...) can cast per 12 hours
 ANON_VOTES_PER_NETWORK = "5"
 

@@ -34,6 +34,16 @@ CREATE TABLE IF NOT EXISTS reports (
   at            INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS poll_votes (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  poll          TEXT    NOT NULL,
+  user_id       INTEGER,
+  device        TEXT    NOT NULL,             -- random id made by the browser
+  ip_hash       TEXT,                         -- wiped daily
+  choice        TEXT    NOT NULL,
+  at            INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS hits (             -- used to slow down abuse
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   bucket        TEXT    NOT NULL,
@@ -45,3 +55,4 @@ CREATE INDEX IF NOT EXISTS idx_votes_target  ON votes (target_id, at);
 CREATE INDEX IF NOT EXISTS idx_votes_ip      ON votes (ip_hash, at);
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
 CREATE INDEX IF NOT EXISTS idx_hits          ON hits (bucket, at);
+CREATE INDEX IF NOT EXISTS idx_poll          ON poll_votes (poll, device);

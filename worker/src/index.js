@@ -7,6 +7,9 @@ const SESSION = 30 * DAY;            // stay logged in for 30 days
 const MAX_PHOTO = 200 * 1024;        // bytes; the site shrinks photos before sending
 const RESERVED = ['admin', 'moghub', 'moderator', 'support'];
 const REASONS = ['fake', 'underage', 'offensive', 'other'];
+const POLL = 'next-update-1';
+const POLL_CHOICES = ['cosmetics', 'boosts'];
+const ANSWERS_PER_NETWORK = 10;      // answers without an account from one network
 
 export default {
   async fetch(request, env) {
@@ -40,7 +43,8 @@ export default {
     await env.DB.batch([
       env.DB.prepare('DELETE FROM sessions WHERE expires < ?').bind(now),
       env.DB.prepare('DELETE FROM hits WHERE at < ?').bind(now - DAY),
-      env.DB.prepare('UPDATE votes SET ip_hash = NULL WHERE ip_hash IS NOT NULL AND at < ?').bind(now - COOLDOWN)
+      env.DB.prepare('UPDATE votes SET ip_hash = NULL WHERE ip_hash IS NOT NULL AND at < ?').bind(now - COOLDOWN),
+      env.DB.prepare('UPDATE poll_votes SET ip_hash = NULL WHERE ip_hash IS NOT NULL AND at < ?').bind(now - DAY)
     ]);
   }
 };
@@ -55,6 +59,7 @@ async function route(request, env, url) {
   if (is('POST', '/api/login')) return login(request, env);
   if (is('POST', '/api/vote')) return vote(request, env);
   if (is('POST', '/api/report')) return report(request, env);
+  if (is('POST', '/api/poll')) return poll(request, env);
 
   // Everything below needs a logged-in user
   const user = await currentUser(request, env);
@@ -185,7 +190,8 @@ async function deleteAccount(request, env, user) {
   await limit(env, `delete:${user.id}`, 5, HOUR, 'Too many tries. Wait an hour.');
   if (!same(user.pass_hash, await hmac(env, user.salt + key))) fail(403, 'Wrong password.');
   await env.DB.batch(['DELETE FROM sessions WHERE user_id = ?', 'DELETE FROM votes WHERE target_id = ?',
-    'DELETE FROM reports WHERE target_id = ?', 'DELETE FROM users WHERE id = ?']
+    'DELETE FROM reports WHERE target_id = ?', 'UPDATE poll_votes SET user_id = NULL WHERE user_id = ?',
+    'DELETE FROM users WHERE id = ?']
     .map(sql => env.DB.prepare(sql).bind(user.id)));
   return json({ok: true});
 }
@@ -230,6 +236,21 @@ async function report(request, env) {
   await limit(env, `report:${await ipHash(request, env)}`, 10, DAY, 'You have sent a lot of reports today.');
   const target = await env.DB.prepare('SELECT id FROM users WHERE name = ?').bind(String(name)).first();
   if (target) await env.DB.prepare('INSERT INTO reports (target_id, reason, at) VALUES (?, ?, ?)').bind(target.id, reason, Date.now()).run();
+  return json({ok: true});
+}
+
+// One answer per account and per browser. Only you can see the results, in the database.
+async function poll(request, env) {
+  const {choice, device} = await readJson(request);
+  if (!POLL_CHOICES.includes(choice) || !/^[0-9a-f]{32}$/.test(device || '')) fail(400, 'Pick an answer.');
+  const user = await currentUser(request, env);
+  const ip = await ipHash(request, env);
+  const added = await env.DB.prepare(`INSERT INTO poll_votes (poll, user_id, device, ip_hash, choice, at)
+    SELECT ?1, ?2, ?3, ?4, ?5, ?6
+    WHERE NOT EXISTS (SELECT 1 FROM poll_votes WHERE poll = ?1 AND (device = ?3 OR user_id = ?2))
+      AND (?2 IS NOT NULL OR (SELECT COUNT(*) FROM poll_votes WHERE poll = ?1 AND ip_hash = ?4 AND user_id IS NULL) < ?7)`)
+    .bind(POLL, user?.id ?? null, device, ip, choice, Date.now(), ANSWERS_PER_NETWORK).run();
+  if (!added.meta.changes) fail(409, 'You already answered.', {answered: true});
   return json({ok: true});
 }
 

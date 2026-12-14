@@ -219,3 +219,22 @@ Open http://localhost:8000. This uses a test database on your computer, not the 
   In the EU the GDPR applies. Keep the 18+ rule, answer removal requests quickly, check reports,
   and have the privacy text (in `app.js`, `rulesSheet`) reviewed. A tick box does not prove age,
   so remove anyone who looks under 18.
+
+## Shop poll
+
+The Shop page has a button where visitors pick what comes next (one answer per account and browser).
+To see the results: Cloudflare dashboard -> Storage & databases -> D1 -> moghub -> Console, then run:
+
+```sql
+SELECT choice, COUNT(*) AS answers FROM poll_votes WHERE poll = 'next-update-1' GROUP BY choice;
+```
+
+`cosmetics` = exclusive tags and frames, `boosts` = buying votes and boosts.
+
+When updating an existing install, create the new table first, then deploy (run in the `worker` folder):
+
+```powershell
+npx.cmd wrangler d1 execute moghub --remote --file=schema.sql
+npx.cmd wrangler deploy
+```
+
