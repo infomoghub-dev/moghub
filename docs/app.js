@@ -220,6 +220,9 @@ const pad = n => String(Math.floor(n)).padStart(2, '0');
 const clock = ms => `${pad(ms / 36e5)}:${pad(ms % 36e5 / 6e4)}:${pad(ms % 6e4 / 1000)}`;
 function tick(){
   $('timer').textContent = canVote() ? 'Ready' : 'Next in ' + clock(nextVoteAt() - Date.now());
+  const bar = $('timer').closest('.status');
+  bar.classList.toggle('ready', canVote());
+  bar.style.setProperty('--p', canVote() ? 1 : Math.max(0, 1 - (nextVoteAt() - Date.now()) / COOLDOWN).toFixed(5));
   const c = $('event-clock');
   if (c) {
     const left = Math.max(0, new Date(CONFIG.event.ends) - Date.now());
@@ -381,6 +384,7 @@ document.addEventListener('submit', e => {
       token = res.token; me = res.me;
       store.set('token', token);
       form.reset();
+      showPassword(false);
       await refresh();
       toast(mode === 'register' ? 'Account created. You are a spectator.' : 'Welcome back');
     } catch (error) {
@@ -413,7 +417,14 @@ document.addEventListener('submit', e => {
   });
 });
 
+function showPassword(show){
+  $('pass').type = show ? 'text' : 'password';
+  $('show-pass').textContent = show ? 'Hide' : 'Show';
+  $('show-pass').setAttribute('aria-pressed', show);
+}
+
 const CLICKS = {
+  'show-pass': () => showPassword($('pass').type === 'password'),
   enlist: enlistSheet,
   delist: delistSheet,
   'delist-yes': () => run(async () => {

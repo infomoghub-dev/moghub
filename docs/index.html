@@ -87,8 +87,11 @@
         <form class="panel" id="form" autocomplete="on">
           <div class="seg wide" id="mode"><button type="button" data-m="register" aria-pressed="true">Create account</button><button type="button" data-m="login" aria-pressed="false">Log in</button></div>
           <input id="user" name="username" placeholder="Username" aria-label="Username" required minlength="3" maxlength="18" pattern="[A-Za-z0-9_]+" title="Letters, numbers and _" autocomplete="username">
-          <input id="pass" name="password" type="password" placeholder="Password (8+ characters)" aria-label="Password" required minlength="8" maxlength="200" autocomplete="new-password">
-          <p class="note" id="norecover">Save your password somewhere. Without an email it can't be reset.</p>
+          <div class="pass">
+            <input id="pass" name="password" type="password" placeholder="Password (8+ characters)" aria-label="Password" required minlength="8" maxlength="200" autocomplete="new-password">
+            <button type="button" class="link" id="show-pass" aria-controls="pass" aria-pressed="false">Show</button>
+          </div>
+          <p class="note" id="norecover">Remember your password well. There is no other way to log in or delete your account.</p>
           <button class="btn red" id="submit">Create account</button>
           <p class="error" id="form-error" role="alert"></p>
         </form>
