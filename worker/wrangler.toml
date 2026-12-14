@@ -1,0 +1,20 @@
+name = "moghub-api"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[vars]
+# CHANGE THIS: the address(es) your website runs on, comma separated, no path and no trailing slash.
+ALLOWED_ORIGINS = "https://infomoghub-dev.github.io,http://localhost:8000"
+# How many votes without an account one network (home, school, ...) can cast per 12 hours
+ANON_VOTES_PER_NETWORK = "5"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "moghub"
+database_id = "629d7756-4023-4a8e-b3cd-d3e96de18580"
+
+[triggers]
+crons = ["17 3 * * *"]
+
+[observability]
+enabled = true
