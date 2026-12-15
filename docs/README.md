@@ -220,22 +220,11 @@ Open http://localhost:8000. This uses a test database on your computer, not the 
   and have the privacy text (in `app.js`, `rulesSheet`) reviewed. A tick box does not prove age,
   so remove anyone who looks under 18.
 
-## Launch countdown
+## Launch lock (off now)
 
-The whole site is locked until the launch time. Visitors see a countdown, an "I'll be there" headcount and a TikTok button.
-The server refuses logins, votes and everything else until then.
-
-To change the moment, edit both of these and keep them the same (`2026-12-16T16:00:00+02:00` = 16:00 GMT+2):
-`launchAt` in `docs/config.js` and `LAUNCH_AT` in `worker/wrangler.toml`, then run `npx.cmd wrangler deploy`.
-
-Headcount (D1 console): `SELECT COUNT(*) FROM rsvps;`
-
-Updating an existing install, in the `worker` folder:
-
-```powershell
-npx.cmd wrangler d1 execute moghub --remote --file=schema.sql
-npx.cmd wrangler deploy
-```
+The server can keep the whole site closed until a moment you choose: add `LAUNCH_AT = "2027-01-01T16:00:00+01:00"` under `[vars]`
+in `worker/wrangler.toml` and run `npx.cmd wrangler deploy`. Before that moment the server refuses everything. Remove the line and deploy to open it.
+(The countdown screen itself was removed from the site; the headcount table `rsvps` still holds the earlier "I'll be there" clicks.)
 
 ## Shop poll
 
