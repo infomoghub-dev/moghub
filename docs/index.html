@@ -9,9 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="prelaunch">
+<body>
 
-<header inert>
+<header>
   <div class="bar">
     <button class="brand" data-go="home" aria-label="MogHub home"><span id="logo">MOG<b>HUB</b></span></button>
     <nav>
@@ -26,9 +26,13 @@
   </div>
 </header>
 
-<main inert>
+<main>
   <section class="view" id="home">
     <div class="wrap">
+      <div class="notice" id="notice" hidden>
+        <p>MogHub just went live, so expect a few bugs. Found one? <a id="bug-link" target="_blank" rel="noopener noreferrer">DM us on TikTok</a>.</p>
+        <button class="link" id="notice-close" aria-label="Dismiss">&times;</button>
+      </div>
       <div class="banner" id="banner"></div>
       <div class="sec"><h2>Top five</h2><button class="link" data-go="board">See full leaderboard &rarr;</button></div>
       <div id="top5"></div>
@@ -106,30 +110,6 @@
 <div class="scrim" id="scrim"><div class="modal" role="dialog" aria-modal="true"><button class="x" id="close" aria-label="Close">&times;</button><div id="modal"></div></div></div>
 <div class="nudge" id="nudge" hidden><span>Vote counted. Want your own profile?</span><button class="btn red" data-go="account">Create account</button><button class="link" id="nudge-close">No thanks</button></div>
 <div class="toast" id="toast" role="status"></div>
-
-<!-- Countdown screen, shown until the launch -->
-<div class="gate" id="gate">
-  <div class="gate-box">
-    <img src="Logo-1.png" alt="MogHub">
-    <h1>Opening soon</h1>
-    <p class="when" id="when">Wednesday 16 December, 16:00 (GMT+2)</p>
-    <p class="note" id="local"></p>
-    <div class="count-down" role="timer">
-      <div><b id="cd-d">-</b><span>Days</span></div>
-      <div><b id="cd-h">-</b><span>Hours</span></div>
-      <div><b id="cd-m">-</b><span>Min</span></div>
-      <div><b id="cd-s">-</b><span>Sec</span></div>
-    </div>
-    <div class="hype">
-      <p class="hype-count"><b id="coming">-</b> <span id="coming-text">people will be there</span></p>
-      <div class="meter"><i id="meter"></i></div>
-      <p class="note" id="goal"></p>
-      <button class="btn red" id="im-in">I'll be there</button>
-      <p class="note">Just a headcount. You don't sign up for anything. We store a random id for your browser and, for a day, a scrambled IP address.</p>
-    </div>
-    <a class="btn" id="tiktok" target="_blank" rel="noopener noreferrer">Questions? DM us on TikTok</a>
-  </div>
-</div>
 
 <script src="config.js"></script>
 <script src="app.js"></script>

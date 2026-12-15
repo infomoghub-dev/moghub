@@ -220,6 +220,12 @@ Open http://localhost:8000. This uses a test database on your computer, not the 
   and have the privacy text (in `app.js`, `rulesSheet`) reviewed. A tick box does not prove age,
   so remove anyone who looks under 18.
 
+## Launch lock (off now)
+
+The server can keep the whole site closed until a moment you choose: add `LAUNCH_AT = "2027-01-01T16:00:00+01:00"` under `[vars]`
+in `worker/wrangler.toml` and run `npx.cmd wrangler deploy`. Before that moment the server refuses everything. Remove the line and deploy to open it.
+(The countdown screen itself was removed from the site; the headcount table `rsvps` still holds the earlier "I'll be there" clicks.)
+
 ## Shop poll
 
 The Shop page has a button where visitors pick what comes next (one answer per account and browser).

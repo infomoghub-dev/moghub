@@ -7,6 +7,8 @@ compatibility_date = "2025-09-01"
 ALLOWED_ORIGINS = "https://moghub.eu,https://www.moghub.eu,https://infomoghub-dev.github.io,http://localhost:8000"
 # How many votes without an account one network (home, school, ...) can cast per 12 hours
 ANON_VOTES_PER_NETWORK = "5"
+# Optional: lock the whole site until this moment (the server refuses everything before it). Off when empty or removed.
+# LAUNCH_AT = "2026-12-16T16:00:00+02:00"
 
 [[d1_databases]]
 binding = "DB"
