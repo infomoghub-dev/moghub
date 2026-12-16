@@ -44,6 +44,7 @@ async function refresh(){
   if (token) { try { me = await api('/api/me'); } catch {} }
   loaded = true;
   render();
+  window.openLinked?.();
 }
 
 // Turn the password into a key in the browser, so the password itself is never sent
@@ -168,6 +169,7 @@ function renderAccount(){
         <div class="panel box">
           <div class="nums"><div><b>${rank ? '#' + rank : '-'}</b><span>Rank</span></div><div><b>${me.votes}</b><span>Votes received</span></div></div>
           <p class="muted">Your username and photo are public and people can vote for you.</p>
+          <div class="actions"><button class="btn red" id="share-mine">Share my profile</button><button class="btn" id="share-card">Make a share card</button></div>
           <button class="btn" id="delist">Leave the leaderboard</button>
         </div>` : `
         <div class="panel box">
@@ -241,7 +243,7 @@ function profileSheet(name){
   showModal(`<div class="sheet"><div class="portrait${champ(p)}">${img(p)}</div><div class="pad">
     <h1>${esc(p.name)}</h1>
     <div class="nums"><div><b>#${p.rank}</b><span>Rank</span></div><div><b>${p.votes}</b><span>Votes</span></div><div><b>+${p.week}</b><span>This week</span></div></div>
-    <div class="actions">${voteButton(p)}</div>
+    <div class="actions">${voteButton(p)}<button class="btn" id="share-link" data-name="${esc(p.name)}">${isMe(p) ? 'Share my profile' : 'Share'}</button>${isMe(p) ? '<button class="btn" id="share-card">Share card</button>' : ''}</div>
     ${isMe(p) ? '' : `<div><button class="link" data-report="${esc(p.name)}">Report this profile</button></div>`}
   </div></div>`);
 }

@@ -285,4 +285,10 @@ button,a,label,input,select,[data-open]{touch-action:manipulation;-webkit-tap-hi
 .notice a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
 .notice .link{padding:0 4px;font-size:22px;line-height:1}
 
+/* Share card */
+.card-maker img{justify-self:center;width:min(270px,70%);aspect-ratio:9/16;border-radius:10px;border:1px solid var(--line2);background:var(--s2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:6px 14px;border:1px solid var(--line2);border-radius:20px;font:600 15px var(--cond);text-transform:uppercase;color:var(--muted)}
+.chips button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:#111}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
