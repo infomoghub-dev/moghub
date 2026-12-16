@@ -169,7 +169,7 @@ function renderAccount(){
         <div class="panel box">
           <div class="nums"><div><b>${rank ? '#' + rank : '-'}</b><span>Rank</span></div><div><b>${me.votes}</b><span>Votes received</span></div></div>
           <p class="muted">Your username and photo are public and people can vote for you.</p>
-          <div class="actions"><button class="btn red" id="share-mine">Share my profile</button><button class="btn" id="share-card">Make a share card</button></div>
+          <div class="actions"><button class="btn red" id="share-mine">Share my profile</button><button class="btn" id="my-card">Make a share card</button></div>
           <button class="btn" id="delist">Leave the leaderboard</button>
         </div>` : `
         <div class="panel box">
@@ -243,7 +243,7 @@ function profileSheet(name){
   showModal(`<div class="sheet"><div class="portrait${champ(p)}">${img(p)}</div><div class="pad">
     <h1>${esc(p.name)}</h1>
     <div class="nums"><div><b>#${p.rank}</b><span>Rank</span></div><div><b>${p.votes}</b><span>Votes</span></div><div><b>+${p.week}</b><span>This week</span></div></div>
-    <div class="actions">${voteButton(p)}<button class="btn" id="share-link" data-name="${esc(p.name)}">${isMe(p) ? 'Share my profile' : 'Share'}</button>${isMe(p) ? '<button class="btn" id="share-card">Share card</button>' : ''}</div>
+    <div class="actions">${voteButton(p)}<button class="btn" id="share-link" data-name="${esc(p.name)}">${isMe(p) ? 'Share my profile' : 'Share'}</button><button class="btn" id="share-card" data-name="${esc(p.name)}">Share card</button></div>
     ${isMe(p) ? '' : `<div><button class="link" data-report="${esc(p.name)}">Report this profile</button></div>`}
   </div></div>`);
 }
@@ -262,7 +262,7 @@ function reportSheet(name){
 function enlistSheet(){
   showModal(`<form class="pad" id="enlist-form">
     <h2>Join the leaderboard</h2>
-    <p class="muted">This makes your username${me.photo ? ' and photo' : ''} public. Anyone can see you and vote for you.</p>
+    <p class="muted">This makes your username${me.photo ? ' and photo' : ''} public. Anyone can see you, vote for you and share a card of your profile.</p>
     <label class="check"><input type="checkbox" required>I am 18 or older.</label>
     <label class="check"><input type="checkbox" required>Any photo I use is of me, and I agree to being ranked publicly.</label>
     <div class="actions"><button class="btn red">Yes, put me on the board</button><button type="button" class="link" data-close>Stay a spectator</button></div>

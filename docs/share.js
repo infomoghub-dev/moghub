@@ -27,7 +27,7 @@ const LOOKS = {
   gold: {label: 'Gold',  top: '#3a2c0b', bottom: '#0c0a05', accent: '#e3bd55', ink: '#ffffff', soft: '#f1dfaa', button: '#e3bd55', buttonInk: '#1d1402'}
 };
 let choice = {stat: 'votes', look: 'dark'};
-let card = null;             // {photo, logo, blob}
+let card = null;             // {name, photo, logo, blob}
 let drawing = 0;
 
 function statText(p){
@@ -54,7 +54,7 @@ function loadImage(src){
 async function loadPhoto(p){
   if (!p.photo) return loadImage(initials(p.name));
   const res = await fetch(photoUrl(p), {cache: 'reload'});
-  if (!res.ok) throw new Error('Could not load your photo. Try again.');
+  if (!res.ok) throw new Error('Could not load the photo. Try again.');
   const url = URL.createObjectURL(await res.blob());
   const image = await loadImage(url);
   URL.revokeObjectURL(url);
@@ -115,14 +115,14 @@ function drawCard(p){
 
   box(g, 210, 1555, 660, 120, 18);
   g.fillStyle = look.button; g.fill();
-  write(g, 'VOTE FOR ME', 540, 1641, 80, 600, look.buttonInk);
+  write(g, isMe(p) ? 'VOTE FOR ME' : 'VOTE NOW', 540, 1641, 80, 600, look.buttonInk);
   write(g, SITE, 540, 1755, 72, 900, look.ink);
   return c;
 }
 
 async function renderCard(){
-  const run = ++drawing, p = ranked().find(isMe);
-  if (!p || !card) return;
+  const run = ++drawing, p = card && ranked().find(p => p.name === card.name);
+  if (!p) return;
   $('card-save').disabled = $('card-share').disabled = true;
   const canvas = drawCard(p);
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
@@ -137,9 +137,9 @@ async function renderCard(){
 const chips = (kind, options) => `<div class="chips" role="group">${Object.entries(options).map(([key, label]) =>
   `<button type="button" data-${kind}="${key}" aria-pressed="${choice[kind] === key}">${label}</button>`).join('')}</div>`;
 
-async function cardSheet(){
-  const p = me && ranked().find(isMe);
-  if (!p) return toast('Join the leaderboard first');
+async function cardSheet(name){
+  const p = ranked().find(p => p.name === name);
+  if (!p) return toast('That profile is not on the leaderboard');
   opened = null;
   if (p.rank > 1 && choice.look === 'gold') choice.look = 'dark';
   const looks = Object.fromEntries(Object.entries(LOOKS)
@@ -147,22 +147,23 @@ async function cardSheet(){
   card = null;
   const canShare = !!navigator.canShare?.({files: [new File([''], 'card.png', {type: 'image/png'})]});
   showModal(`<div class="pad card-maker">
-    <h2>Your share card</h2>
-    <img id="card-preview" alt="Preview of your share card">
+    <h2>${isMe(p) ? 'Your share card' : 'Share card: ' + esc(p.name)}</h2>
+    <img id="card-preview" alt="Preview of the share card">
     <span class="muted">Show</span>${chips('stat', STATS)}
     <span class="muted">Colour</span>${chips('look', looks)}
     <div class="actions">
       <button class="btn red" id="card-save" disabled>Download</button>
       <button class="btn" id="card-share" disabled ${canShare ? '' : 'hidden'}>Share picture</button>
-      <button class="btn" id="share-mine">Copy or share link</button>
+      <button class="btn" id="card-link">Copy or share link</button>
     </div>
     <p class="note">If Download does nothing (inside TikTok or Instagram), press and hold the picture and save it, or open ${SITE} in your normal browser.</p>
   </div>`);
   try {
     await Promise.all([document.fonts?.load('400 100px "Bebas Neue"'), document.fonts?.load('600 50px "Barlow Condensed"')]).catch(() => {});
     const [photo, logo] = await Promise.all([loadPhoto(p), loadImage('Logo-1.png')]);
-    if (!photo) throw new Error('Could not load your photo. Try again.');
-    card = {photo, logo};
+    if (!photo) throw new Error('Could not load the photo. Try again.');
+    if (opened !== null || !$('card-preview')) return;
+    card = {name: p.name, photo, logo};
     await renderCard();
   } catch (e) { toast(e.message); }
 }
@@ -171,7 +172,7 @@ function saveCard(){
   if (!card?.blob) return;
   const link = document.createElement('a');
   link.href = URL.createObjectURL(card.blob);
-  link.download = `moghub-${me.name}-${choice.stat}.png`;
+  link.download = `moghub-${card.name}-${choice.stat}.png`;
   document.body.append(link);
   link.click();
   link.remove();
@@ -181,7 +182,7 @@ function saveCard(){
 
 async function shareCard(){
   if (!card?.blob) return;
-  const file = new File([card.blob], `moghub-${me.name}.png`, {type: 'image/png'});
+  const file = new File([card.blob], `moghub-${card.name}.png`, {type: 'image/png'});
   try { await navigator.share({files: [file]}); }
   catch (e) { if (e.name !== 'AbortError') toast('Sharing did not work. Use Download.'); }
 }
@@ -198,7 +199,9 @@ $('modal').addEventListener('click', e => {
 Object.assign(CLICKS, {
   'share-link': () => shareLink($('share-link').dataset.name),
   'share-mine': () => shareLink(me.name),
-  'share-card': cardSheet,
+  'share-card': () => cardSheet($('share-card').dataset.name),
+  'my-card': () => cardSheet(me.name),
+  'card-link': () => shareLink(card ? card.name : me?.name),
   'card-save': saveCard,
   'card-share': shareCard
 });
